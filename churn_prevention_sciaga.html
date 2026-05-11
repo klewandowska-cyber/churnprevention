@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Churn Prevention — Ściąga CSM | edrone</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0F2537;--navy2:#1c3f5c;
+  --red:#C0392B;--red-bg:#fdf2f1;
+  --orange:#d4750d;--orange-bg:#fef5e7;
+  --teal:#0a9e78;--teal-bg:#edfaf5;
+  --blue:#1a6fa8;--blue-bg:#edf4fb;
+  --purple:#6c5ce7;--purple-bg:#f3f1fe;
+  --bg:#f2f4f8;--surface:#fff;
+  --border:#e2e8f0;
+  --text:#1a2332;--mid:#4a5568;--muted:#8896a8;
+  --r:10px;--rl:14px;
+}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
+
+/* ── HEADER ── */
+.hdr{background:var(--navy);padding:52px 0 0;position:relative;overflow:hidden}
+.hdr:before{content:'';position:absolute;top:-100px;right:-100px;width:500px;height:500px;border-radius:50%;background:rgba(255,255,255,.022)}
+.hdr:after{content:'';position:absolute;bottom:20px;left:-80px;width:280px;height:280px;border-radius:50%;background:rgba(255,255,255,.014)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 40px;position:relative;z-index:1}
+.chip{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:5px 14px;font-size:11px;color:rgba(255,255,255,.55);margin-bottom:22px;letter-spacing:.07em;text-transform:uppercase}
+.dot{width:6px;height:6px;border-radius:50%;background:#5de0b3;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+h1{font-size:46px;font-weight:600;color:#fff;letter-spacing:-.025em;line-height:1.1;margin-bottom:14px}
+h1 em{font-style:normal;color:#5de0b3}
+.sub{font-size:16px;color:rgba(255,255,255,.48);margin-bottom:38px;max-width:500px}
+.kpis{display:flex;gap:32px;margin-bottom:38px}
+.kpi-n{font-size:30px;font-weight:600;color:#fff;line-height:1}
+.kpi-l{font-size:11px;color:rgba(255,255,255,.38);text-transform:uppercase;letter-spacing:.07em;margin-top:4px}
+.tabs{display:flex;gap:2px;overflow-x:auto}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:13px 24px;font-size:13px;font-weight:500;color:rgba(255,255,255,.4);cursor:pointer;border:none;background:transparent;font-family:inherit;border-radius:var(--r) var(--r) 0 0;transition:all .18s;white-space:nowrap}
+.tab:hover{color:rgba(255,255,255,.8);background:rgba(255,255,255,.06)}
+.tab.on{background:var(--bg);color:var(--text);font-weight:600}
+
+/* ── MAIN ── */
+.main{max-width:1000px;margin:0 auto;padding:36px 40px 100px}
+.sec{display:none}
+.sec.on{display:block}
+
+/* ── LABEL ── */
+.lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:32px 0 12px;display:flex;align-items:center;gap:10px}
+.lbl:after{content:'';flex:1;height:1px;background:var(--border)}
+.lbl:first-child{margin-top:0}
+
+/* ── INTRO BANNER ── */
+.banner{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--navy);border-radius:0 var(--rl) var(--rl) 0;padding:20px 24px;margin-bottom:28px;font-size:14px;color:var(--mid);line-height:1.75}
+.banner b{color:var(--text)}
+
+/* ── GRIDS ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:20px 22px}
+.card.rt{border-top:3px solid var(--navy)}
+.card.rt.r{border-top-color:var(--red)}
+.card.rt.o{border-top-color:var(--orange)}
+.card.rt.t{border-top-color:var(--teal)}
+.card.rt.b{border-top-color:var(--blue)}
+.card.rt.p{border-top-color:var(--purple)}
+.ey{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.ey.r{color:var(--red)}.ey.o{color:var(--orange)}.ey.t{color:var(--teal)}.ey.b{color:var(--blue)}.ey.p{color:var(--purple)}.ey.g{color:var(--muted)}
+.card h3{font-size:14px;font-weight:600;color:var(--text);margin-bottom:7px;line-height:1.4}
+.card p,.card li{font-size:13px;color:var(--mid);line-height:1.65}
+.card ul{padding-left:16px;margin-top:6px}
+.card li{margin-bottom:4px}
+
+/* ── TABLE ── */
+.tw{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;margin-bottom:24px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead tr{background:var(--navy)}
+thead th{padding:11px 16px;text-align:left;color:rgba(255,255,255,.7);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+tbody tr{border-bottom:1px solid var(--border);transition:background .12s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:#f7f9fc}
+tbody td{padding:12px 16px;color:var(--mid);vertical-align:top;line-height:1.5}
+tbody td:first-child{color:var(--text);font-weight:500}
+
+/* ── PILLS ── */
+.pl{display:inline-block;font-size:11px;font-weight:600;padding:2px 9px;border-radius:20px;white-space:nowrap}
+.pl-r{background:var(--red-bg);color:var(--red)}
+.pl-o{background:var(--orange-bg);color:var(--orange)}
+.pl-t{background:var(--teal-bg);color:var(--teal)}
+.pl-b{background:var(--blue-bg);color:var(--blue)}
+.pl-g{background:#f1f3f6;color:var(--muted)}
+
+/* ── TIMELINE ── */
+.tl{position:relative;padding-left:54px;margin-bottom:24px}
+.tl:before{content:'';position:absolute;left:18px;top:6px;bottom:6px;width:2px;background:var(--border)}
+.tli{position:relative;margin-bottom:16px}
+.td{position:absolute;left:-54px;top:0;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;z-index:1}
+.td.r{background:var(--red)}.td.o{background:var(--orange)}.td.b{background:var(--blue)}.td.t{background:var(--teal)}.td.n{background:var(--navy)}
+.tc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:15px 18px}
+.tt{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:3px}
+.th{font-size:14px;font-weight:600;color:var(--text);margin-bottom:5px}
+.td2{font-size:13px;color:var(--mid);line-height:1.6}
+
+/* ── SCRIPTS ── */
+.sc{background:#f7fafd;border:1px solid #d4e5f3;border-left:4px solid var(--blue);border-radius:0 var(--r) var(--r) 0;padding:18px 22px;margin-bottom:14px;font-size:14px;line-height:1.8;color:var(--text)}
+.sl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--blue);margin-bottom:9px}
+.sc em{font-style:italic;color:var(--mid)}
+
+/* ── CHECKLIST ── */
+.cl{list-style:none;background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;margin-bottom:24px}
+.cl li{display:flex;align-items:flex-start;gap:12px;padding:13px 18px;border-bottom:1px solid var(--border);font-size:13px;color:var(--mid)}
+.cl li:last-child{border-bottom:none}
+.cl li:hover{background:#f7f9fc}
+.ci{flex-shrink:0;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;margin-top:1px}
+.ci.y{background:var(--teal);color:#fff}
+.ci.n{background:var(--red);color:#fff}
+
+/* ── DO/DONT ── */
+.dd{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px}
+.ddc{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:20px 22px}
+.ddc.do{border-top:3px solid var(--teal)}
+.ddc.dont{border-top:3px solid var(--red)}
+.ddh{font-size:13px;font-weight:600;margin-bottom:12px}
+.ddc.do .ddh{color:var(--teal)}.ddc.dont .ddh{color:var(--red)}
+.ddi{font-size:12px;color:var(--mid);padding:7px 0;border-bottom:1px solid var(--border);line-height:1.5}
+.ddi:last-child{border-bottom:none;padding-bottom:0}
+
+/* ── MOBILE ── */
+@media(max-width:680px){
+  .wrap,.main{padding-left:20px;padding-right:20px}
+  h1{font-size:30px}
+  .kpis{gap:18px}
+  .kpi-n{font-size:24px}
+  .g2,.g3,.dd{grid-template-columns:1fr}
+  .tab{padding:10px 14px;font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="wrap">
+    <div class="chip"><span class="dot"></span>edrone Customer Success — Maj 2026</div>
+    <h1>Churn Prevention<br><em>Ściąga CSM</em></h1>
+    <p class="sub">Sygnały ostrzegawcze, taktyki, playbooki i gotowe skrypty rozmów — wszystko w jednym miejscu.</p>
+    <div class="kpis">
+      <div><div class="kpi-n">10</div><div class="kpi-l">klientów at-risk</div></div>
+      <div><div class="kpi-n">5</div><div class="kpi-l">sekcji taktyk</div></div>
+      <div><div class="kpi-n">42</div><div class="kpi-l">działania w planie</div></div>
+      <div><div class="kpi-n">-76%</div><div class="kpi-l">avg. spadek ROI</div></div>
+    </div>
+    <div class="tabs">
+      <button class="tab on" onclick="go('sygnaly',this)">📡 Sygnały</button>
+      <button class="tab" onclick="go('taktyki',this)">♟ Taktyki</button>
+      <button class="tab" onclick="go('playbook',this)">🗺 Playbook</button>
+      <button class="tab" onclick="go('skrypty',this)">💬 Skrypty</button>
+      <button class="tab" onclick="go('bledy',this)">🚫 Błędy CSM</button>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+
+<!-- ══════════════ SYGNAŁY ══════════════ -->
+<div class="sec on" id="sygnaly">
+  <div class="banner">
+    Churn rzadko pojawia się nagle. Zanim klient zdecyduje się odejść, wysyła sygnały — <b>zadaniem CSM jest je wychwycić i zareagować zanim klient podejmie decyzję.</b> Poniżej lista twardych progów do monitorowania co miesiąc oraz miękkie sygnały z rozmów i zachowania.
+  </div>
+
+  <div class="lbl">Sygnały twarde — sprawdzaj co miesiąc</div>
+  <div class="tw">
+    <table>
+      <thead><tr><th>Sygnał</th><th>Próg alarmowy</th><th>Ryzyko</th><th>Kiedy reagować</th></tr></thead>
+      <tbody>
+        <tr><td>ROI spada 2+ miesiące z rzędu</td><td>Jakikolwiek trend spadkowy</td><td><span class="pl pl-r">Churn w 60–90 dni</span></td><td><span class="pl pl-r">Natychmiast</span></td></tr>
+        <tr><td>Health Score</td><td>Poniżej 5 / 10</td><td><span class="pl pl-r">Wysoki</span></td><td><span class="pl pl-r">Natychmiast</span></td></tr>
+        <tr><td>Brak logowania</td><td>Ponad 30 dni</td><td><span class="pl pl-o">Średni–Wysoki</span></td><td><span class="pl pl-o">7 dni</span></td></tr>
+        <tr><td>Liczba wysyłek newslettera</td><td>0 w miesiącu</td><td><span class="pl pl-o">Średni</span></td><td><span class="pl pl-o">14 dni</span></td></tr>
+        <tr><td>Feature usage</td><td>Poniżej 4 z 15 funkcji</td><td><span class="pl pl-o">Średni</span></td><td><span class="pl pl-o">14 dni</span></td></tr>
+        <tr><td>Ruch miesięczny w sklepie</td><td>Poniżej 1 000 sesji</td><td><span class="pl pl-r">Sklep może nie działać</span></td><td><span class="pl pl-r">2 dni — zadzwoń</span></td></tr>
+        <tr><td>Plan freemium lub brak aktywnej umowy</td><td>MRR = 0 lub poniżej 50 PLN</td><td><span class="pl pl-o">Średni</span></td><td><span class="pl pl-o">21 dni</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="lbl">Sygnały miękkie — wychwytuj z rozmów i zachowania</div>
+  <div class="g3">
+    <div class="card rt r">
+      <div class="ey r">🔴 Bardzo wysoki alarm</div>
+      <h3>Klient pyta o warunki wypowiedzenia</h3>
+      <p>Nawet "z ciekawości" — to sygnał że myśli o odejściu. Reaguj tego samego dnia. Nie odpowiadaj tylko na pytanie, zapytaj o powód.</p>
+    </div>
+    <div class="card rt r">
+      <div class="ey r">🔴 Bardzo wysoki alarm</div>
+      <h3>Agencja partnerska traci kontakt z klientem</h3>
+      <p>Jeśli agencja mówi "klient zawieszony" lub nie odpowiada — klient może nie prowadzić już sklepu lub szuka innego dostawcy.</p>
+    </div>
+    <div class="card rt o">
+      <div class="ey o">🟠 Wysoki alarm</div>
+      <h3>"Rozważamy zmiany w narzędziach"</h3>
+      <p>Klient sygnalizuje ewaluację konkurencji. Masz 30–60 dni zanim decyzja zapadnie. Pokaż ROI i roadmapę produktu — nie cechy, lecz wartość.</p>
+    </div>
+    <div class="card rt o">
+      <div class="ey o">🟠 Wysoki alarm</div>
+      <h3>Zmiana kontaktu po stronie klienta</h3>
+      <p>Nowa osoba = nowe oczekiwania, reset relacji. Zainicjuj onboarding nowego kontaktu natychmiast — nie czekaj aż się sam odezwie.</p>
+    </div>
+    <div class="card rt b">
+      <div class="ey b">🔵 Obserwuj</div>
+      <h3>Brak odpowiedzi na 2+ wiadomości z rzędu</h3>
+      <p>Spróbuj innego kanału — telefon, Slack. Jeśli cisza trwa 2 tygodnie, traktuj jak sygnał wysokiego ryzyka i eskaluj.</p>
+    </div>
+    <div class="card rt b">
+      <div class="ey b">🔵 Obserwuj</div>
+      <h3>Klient nigdy nie widzi wartości z edrone</h3>
+      <p>Na każdym spotkaniu mówi "zobaczymy, sprawdzimy". Nigdy nie konwertuje feedbacku na działanie. Problem z adopcją lub dopasowaniem produktu.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ TAKTYKI ══════════════ -->
+<div class="sec" id="taktyki">
+  <div class="banner">
+    Dobra taktyka to taka, która jest <b>dopasowana do przyczyny problemu — nie do jego objawu.</b> Zanim zaproponujesz rozwiązanie, zdiagnozuj co naprawdę się stało. Poniżej taktyki per scenariusz i lista automatów do wdrożenia w pierwszej kolejności.
+  </div>
+
+  <div class="lbl">Taktyki według scenariusza</div>
+  <div class="g2">
+    <div class="card rt r">
+      <div class="ey r">ROI spada konsekwentnie</div>
+      <h3>Znajdź punkt przełomowy, nie lecz objawu</h3>
+      <p>Zawsze pytaj: "Co zmieniło się w [konkretny miesiąc]?" ROI rzadko spada bez powodu — nowe narzędzie, zmiana strategii, problem techniczny, sezon. Bez diagnozy każda taktyka jest strzelaniem w ciemno.</p>
+    </div>
+    <div class="card rt o">
+      <div class="ey o">Niska aktywacja (feature usage &lt;6)</div>
+      <h3>Symulacja ROI z nieaktywnych funkcji — w liczbach</h3>
+      <p>Nie mów "możesz osiągnąć więcej". Pokaż konkret: <em>"Przy Twoim ruchu 50k sesji/m-c, abandoned cart z 1% konwersją = X PLN miesięcznie."</em> Liczby działają lepiej niż ogólniki.</p>
+    </div>
+    <div class="card rt t">
+      <div class="ey t">Opiekun nie reaguje lub brak decyzyjności</div>
+      <h3>Eskalacja do decydenta — wprost i z danymi</h3>
+      <p>Jeśli kontakt operacyjny nie reaguje, idź wyżej. Zadzwoń do właściciela lub CMO. Powiedz wprost: <em>"Widzę spadek ROI o 84% przez 17 miesięcy i chcę to z Tobą omówić."</em> Odwaga popłaca.</p>
+    </div>
+    <div class="card rt b">
+      <div class="ey b">MRR &gt; 800 PLN — klient strategiczny</div>
+      <h3>Proaktywny pakiet retencyjny</h3>
+      <p>Przy wysokim MRR zaproponuj dedykowane wsparcie zanim klient się poskarży: bezpłatny audyt konfiguracji, dodatkowe sesje wdrożeniowe, priorytetowy kontakt. Traktuj to jako inwestycję, nie ustępstwo.</p>
+    </div>
+    <div class="card rt p">
+      <div class="ey p">Wysyłki masowe, brak segmentacji</div>
+      <h3>Segmentacja RFM jako natychmiastowy quick win</h3>
+      <p>Klient wysyła do całej bazy? Wdróż 3 segmenty: <b>Aktywni kupujący / Jednorazowi / Nieaktywni.</b> Różnicuj treść. Efekt widoczny po 2–3 wysyłkach — najszybszy sposób na wzrost ROI bez zwiększania liczby kampanii.</p>
+    </div>
+    <div class="card rt t">
+      <div class="ey t">Brak kampanii sezonowych</div>
+      <h3>Planowanie kampanii z 6-tygodniowym wyprzedzeniem</h3>
+      <p>Większość branż ma 2–3 peaki rocznie. Zaplanuj kampanie zanim klient zapyta. Zabawki: Dzień Dziecka + Q4. Moda: wiosna + Black Friday. Food: Wielkanoc + Boże Narodzenie. Wyprzedzenie = wyższy ROI.</p>
+    </div>
+  </div>
+
+  <div class="lbl">Automaty do wdrożenia — w kolejności priorytetu</div>
+  <div class="tw">
+    <table>
+      <thead><tr><th>Automat</th><th>Kiedy wdrożyć</th><th>Warunek</th><th>Potencjał ROI</th></tr></thead>
+      <tbody>
+        <tr><td>Abandoned Cart Recovery</td><td>Zawsze jako pierwszy</td><td>Ruch &gt; 5k sesji/m-c</td><td><span class="pl pl-t">Bardzo wysoki</span></td></tr>
+        <tr><td>Welcome Series</td><td>Klient ma nowych subskrybentów bez sekwencji</td><td>Aktywna baza</td><td><span class="pl pl-t">Wysoki</span></td></tr>
+        <tr><td>Post-Purchase Flow</td><td>Problem z retencją kupujących</td><td>Min. 50 zamówień/m-c</td><td><span class="pl pl-t">Wysoki</span></td></tr>
+        <tr><td>Win-Back (reaktywacja)</td><td>Duża baza nieaktywnych, mało wysyłek</td><td>Segment nieaktywnych &gt; 20%</td><td><span class="pl pl-o">Średni</span></td></tr>
+        <tr><td>Browse Abandonment</td><td>Duży ruch, niski CTR z kampanii</td><td>Ruch &gt; 20k sesji/m-c</td><td><span class="pl pl-o">Średni</span></td></tr>
+        <tr><td>Product Recommendations</td><td>Szeroki asortyment, niskie cross-sell</td><td>Katalog &gt; 100 produktów</td><td><span class="pl pl-o">Średni–Wysoki</span></td></tr>
+        <tr><td>Price Drop Alert</td><td>Klient ma promocje cykliczne</td><td>Wishlisty aktywne</td><td><span class="pl pl-g">Niski–Średni</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════ PLAYBOOK ══════════════ -->
+<div class="sec" id="playbook">
+  <div class="banner">
+    Playbook to <b>sekwencja działań dopasowana do skali problemu.</b> Im głębszy spadek ROI i niższy Health Score, tym wcześniej i bardziej bezpośrednio musisz działać. Poniżej timeline interwencji oraz checklista miesięczna.
+  </div>
+
+  <div class="lbl">Reakcja zależna od skali problemu</div>
+  <div class="tl">
+    <div class="tli">
+      <div class="td r">!</div>
+      <div class="tc">
+        <div class="tt">ROI = 0 lub ruch &lt; 500 sesji/m-c</div>
+        <div class="th">Natychmiast — zadzwoń dziś, nie jutro</div>
+        <div class="td2">Sprawdź czy sklep w ogóle działa. Jeśli tak — problem techniczny z integracją. Jeśli nie — ustal status biznesu i czas wznowienia. Nie wysyłaj maila — zadzwoń. Czas reakcji: tego samego dnia.</div>
+      </div>
+    </div>
+    <div class="tli">
+      <div class="td r">2</div>
+      <div class="tc">
+        <div class="tt">ROI spada &gt;50% lub Health Score &lt; 3/10</div>
+        <div class="th">Tydzień 1 — eskalacja i głęboka diagnoza</div>
+        <div class="td2">Umów call z decydentem — nie tylko z opiekunem operacyjnym. Przeprowadź diagnozę: technologia, kampanie, agencja, sezonowość. Przed rozmową przygotuj wykres ROI i 3 hipotezy przyczyny. Wejdź z danymi, nie z pytaniami.</div>
+      </div>
+    </div>
+    <div class="tli">
+      <div class="td o">3</div>
+      <div class="tc">
+        <div class="tt">ROI spada 20–50% lub Health Score 3–6/10</div>
+        <div class="th">2 tygodnie — aktywacja i plan wdrożeń</div>
+        <div class="td2">Feature audit: które funkcje są wyłączone i dlaczego. Zaplanuj konkretne wdrożenia z agencją — daj datę i osobę odpowiedzialną. Pokaż symulację ROI z nieaktywnych automatów. Ustal KPI na kolejny miesiąc.</div>
+      </div>
+    </div>
+    <div class="tli">
+      <div class="td b">4</div>
+      <div class="tc">
+        <div class="tt">ROI spada &lt;20% lub Health Score 7–8/10</div>
+        <div class="th">Miesiąc — optymalizacja i strategia</div>
+        <div class="td2">Klient jest zaangażowany, ale wyniki mogą być lepsze. Wdróż segmentację RFM, uruchom A/B testy, zaplanuj kampanie sezonowe z wyprzedzeniem. Benchmark vs podobne sklepy w edrone. Monthly check-in z agencją.</div>
+      </div>
+    </div>
+    <div class="tli">
+      <div class="td t">✓</div>
+      <div class="tc">
+        <div class="tt">Po 30–60 dniach interwencji</div>
+        <div class="th">Zmierz i pokaż wyniki klientowi</div>
+        <div class="td2">Porównaj ROI przed i po. Przygotuj 1-stronicowe podsumowanie dla klienta. Pokaż mu wartość interwencji w PLN — to najlepsza ochrona przed kolejnym churniem i podstawa do rozmowy o upsell.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lbl">Checklista per klient — minimum raz na miesiąc</div>
+  <ul class="cl">
+    <li><span class="ci y">✓</span>ROI i trend sprawdzone — rośnie / spada / stabilne — odnotowane w Vitally</li>
+    <li><span class="ci y">✓</span>Health Score porównany z poprzednim miesiącem</li>
+    <li><span class="ci y">✓</span>Liczba wysyłek i aktywnych automatów zweryfikowana</li>
+    <li><span class="ci y">✓</span>Kontakt z agencją partnerską — co robią, co blokuje, co planują</li>
+    <li><span class="ci y">✓</span>Plan na kolejne 30 dni ustalony z klientem — konkretne działanie, data, osoba</li>
+    <li><span class="ci y">✓</span>Jeśli ROI spada 2+ m-ce — zaplanowana rozmowa z decydentem</li>
+    <li><span class="ci n">✗</span>Czekanie aż klient sam się odezwie z problemem</li>
+    <li><span class="ci n">✗</span>Reakcja dopiero gdy klient pyta o warunki wypowiedzenia</li>
+    <li><span class="ci n">✗</span>Kończenie spotkania słowami "zobaczymy, sprawdzimy" bez konkretnego next stepu</li>
+    <li><span class="ci n">✗</span>Tłumaczenie churnu sezonowością bez weryfikacji rok do roku</li>
+  </ul>
+</div>
+
+<!-- ══════════════ SKRYPTY ══════════════ -->
+<div class="sec" id="skrypty">
+  <div class="banner">
+    Gotowe skrypty rozmów i szablony wiadomości. <b>Personalizuj liczby i imiona — reszta działa.</b> Zasada: zawsze kończ rozmowę konkretnym next stepem: co, kto, do kiedy.
+  </div>
+
+  <div class="lbl">Otwarcie rozmowy — gdy ROI spada</div>
+  <div class="sl">Wersja telefoniczna (właściciel / decydent)</div>
+  <div class="sc">
+    "Cześć [imię], dzwonię bo widzę w danych że ROI z edrone spadło o <em>[X]%</em> przez ostatnie <em>[N]</em> miesięcy — z <em>[kwota]</em> do <em>[kwota]</em> PLN. Chcę to z Tobą omówić, bo zależy mi żebyś realnie widział wartość z naszego narzędzia. Czy możemy przez 20 minut porozmawiać o tym co się zmieniło?"
+  </div>
+
+  <div class="sl">Wersja emailowa — gdy brak odpowiedzi na wcześniejsze wiadomości</div>
+  <div class="sc">
+    <b>Temat: ROI z edrone — chcę Ci pokazać co możemy poprawić</b><br><br>
+    Cześć [imię],<br><br>
+    Przygotowałem analizę Twojego konta — ROI w ostatnich miesiącach jest poniżej Twojego potencjału i mam kilka konkretnych pomysłów jak to zmienić.<br><br>
+    Czy możemy wpaść na 20 minut w tym tygodniu? Pokażę Ci co konkretnie warto uruchomić i jaki efekt to da w PLN.<br><br>
+    [Twoje imię]
+  </div>
+
+  <div class="lbl">Diagnoza przyczyny spadku</div>
+  <div class="sl">Pytania które naprawdę pomagają znaleźć przyczynę</div>
+  <div class="sc">
+    "Patrząc na dane widzę że w <em>[miesiąc]</em> ROI zaczęło spadać. Co się wtedy u Was działo — czy coś się zmieniło w sklepie, w strategii marketingowej, albo w samym biznesie?"<br><br>
+    "Jak wygląda u Was typowy miesiąc pracy z edrone — kto odpowiada za kampanie, jak często?"<br><br>
+    "Czy korzystacie z edrone razem z <em>[agencja]</em>? Jak często się kontaktujecie i kto po ich stronie się tym zajmuje?"<br><br>
+    "Gdybyś miał wskazać jeden powód dla którego ROI nie jest na poziomie z początku — co by to było?"
+  </div>
+
+  <div class="lbl">Prezentacja symulacji ROI — konkretne liczby</div>
+  <div class="sl">Wzór — zawsze podawaj liczby, nie ogólniki</div>
+  <div class="sc">
+    "Sprawdziłem Twoje konto — widzę że <em>[nazwa automatu]</em> nie jest aktywny. Przy Twoim ruchu <em>[X]</em> sesji miesięcznie i średnim koszyku w tej branży, nawet 1% konwersja to <em>[X PLN]</em> miesięcznie.<br><br>
+    To dosłownie pieniądze które teraz zostają na stole. Chcesz żebyśmy to razem uruchomili w tym tygodniu? Zajmie to maksymalnie 2 godziny."
+  </div>
+
+  <div class="lbl">Zamknięcie rozmowy — zawsze z konkretnym next stepem</div>
+  <div class="sl">Wzór zamknięcia — bez tego rozmowa nie ma wartości</div>
+  <div class="sc">
+    "To co robimy: do <em>[konkretna data]</em> uruchamiamy <em>[konkretna funkcja]</em> — <em>[imię: CSM lub agencja]</em> się tym zajmuje. Za miesiąc wrócimy do danych i zobaczymy efekt w PLN. Zgoda?"
+  </div>
+
+  <div class="lbl">Rozmowa gdy klient pyta o wypowiedzenie</div>
+  <div class="sl">Nie broń produktu — najpierw zrozum przyczynę</div>
+  <div class="sc">
+    "Rozumiem, że rozważasz tę opcję. Zanim przejdziemy do formalności — chciałbym zrozumieć co sprawiło że doszło do tego momentu. Co konkretnie nie spełniło Twoich oczekiwań?<br><br>
+    <em>[Po wysłuchaniu:]</em><br><br>
+    Dziękuję za szczerość. To co opisujesz to [diagnoza] — i rozumiem frustrację. Czy dałbyś mi 30 dni żebym pokazał Ci konkretną zmianę? Jeśli po tym czasie nadal będziesz chciał odejść, uszanuję tę decyzję."
+  </div>
+</div>
+
+<!-- ══════════════ BŁĘDY ══════════════ -->
+<div class="sec" id="bledy">
+  <div class="banner">
+    Większość churnów jest <b>przewidywalna i możliwa do zatrzymania</b> — jeśli CSM reaguje odpowiednio wcześnie i odpowiednio bezpośrednio. Poniżej najczęstsze błędy które sprawiają, że klienci odchodzą mimo że sygnały były widoczne.
+  </div>
+
+  <div class="lbl">Co robić vs czego nie robić</div>
+  <div class="dd">
+    <div class="ddc do">
+      <div class="ddh">✅ Rób tak</div>
+      <div class="ddi">Reaguj po 2. miesiącu spadku ROI — nie czekaj na 3.</div>
+      <div class="ddi">Dzwoń gdy sytuacja jest poważna — nie wysyłaj tylko maila.</div>
+      <div class="ddi">Pokazuj konkretne liczby i symulacje ROI — nie ogólniki.</div>
+      <div class="ddi">Włącz agencję partnerską do rozmowy — to wspólna odpowiedzialność.</div>
+      <div class="ddi">Kończ każde spotkanie konkretnym next stepem: co, kto, do kiedy.</div>
+      <div class="ddi">Idź do decydenta gdy kontakt operacyjny nie reaguje lub nie ma mocy sprawczej.</div>
+      <div class="ddi">Diagnozuj przyczynę zanim zaproponujesz rozwiązanie.</div>
+      <div class="ddi">Porównuj ROI rok do roku — nie tylko miesiąc do miesiąca.</div>
+    </div>
+    <div class="ddc dont">
+      <div class="ddh">❌ Nie rób tak</div>
+      <div class="ddi">Nie czekaj aż klient sam zgłosi problem — oni nie zgłaszają.</div>
+      <div class="ddi">Nie kończ rozmowy bez konkretnego "co dalej, kto, kiedy".</div>
+      <div class="ddi">Nie tłumacz churnu sezonowością bez weryfikacji danych rok do roku.</div>
+      <div class="ddi">Nie wysyłaj automatycznych raportów bez osobistego komentarza.</div>
+      <div class="ddi">Nie proponuj rozwiązań przed pełną diagnozą przyczyny.</div>
+      <div class="ddi">Nie traktuj milczenia klienta jako braku problemu.</div>
+      <div class="ddi">Nie eskaluj bez przygotowania — wejdź z danymi i hipotezami.</div>
+      <div class="ddi">Nie deleguj całości do agencji bez własnego zaangażowania CSM.</div>
+    </div>
+  </div>
+
+  <div class="lbl">Pułapki myślenia — uważaj na te błędy poznawcze</div>
+  <div class="g2">
+    <div class="card rt r">
+      <div class="ey r">Pułapka nr 1</div>
+      <h3>"Klient ma Health Score 10/10, więc wszystko OK"</h3>
+      <p>Health Score mierzy aktywność, nie efektywność. Klient może być bardzo aktywny (wysyłki, logowania, funkcje) i jednocześnie mieć katastrofalny ROI. Zawsze sprawdzaj oba wskaźniki niezależnie — aktywność bez wyników to czerwona flaga.</p>
+    </div>
+    <div class="card rt o">
+      <div class="ey o">Pułapka nr 2</div>
+      <h3>"To na pewno sezonowość — wszystkie sklepy tak mają"</h3>
+      <p>Sezonowość wraca do normy po sezonie. Jeśli ROI jest niższe rok do roku w tym samym miesiącu — to nie sezonowość, to strukturalny trend. Zawsze porównuj maj 2026 vs maj 2025, nie maj vs kwiecień.</p>
+    </div>
+    <div class="card rt o">
+      <div class="ey o">Pułapka nr 3</div>
+      <h3>"Agencja się tym zajmuje, moja rola jest drugorzędna"</h3>
+      <p>Agencja jest sojusznikiem, nie zastępstwem CSM. Jeśli agencja nie dostarcza wyników, CSM musi to zidentyfikować i zaangażować się bezpośrednio. Odpowiedzialność za retencję klienta leży po stronie edrone — nie agencji.</p>
+    </div>
+    <div class="card rt b">
+      <div class="ey b">Pułapka nr 4</div>
+      <h3>"Mała MRR = mały priorytet interwencji"</h3>
+      <p>Klient z MRR 47 PLN który churnie to benchmark reputacyjny, referencja dla innych klientów tej agencji i sygnał dla rynku. Każdy churn ma koszt wykraczający daleko poza wartość MRR — wliczając NPS, referencje i reputację agencji.</p>
+    </div>
+    <div class="card rt p">
+      <div class="ey p">Pułapka nr 5</div>
+      <h3>"Klient loguje się, więc jest zaangażowany"</h3>
+      <p>Logowanie to za słaby wskaźnik. Klient może wchodzić do panelu i nie robić niczego wartościowego. Liczy się czy uruchamia kampanie, konfiguruje automaty, segmentuje bazę — nie samo logowanie.</p>
+    </div>
+    <div class="card rt r">
+      <div class="ey r">Pułapka nr 6</div>
+      <h3>"Zaproponuję rozwiązanie, zanim w pełni zrozumiem problem"</h3>
+      <p>Najczęstszy błąd CSM: od razu proponuje feature lub automatyzację zanim zrozumie przyczynę spadku. Diagnoza zawsze przed prescrypcją. Zadaj 3 pytania zanim cokolwiek zaproponujesz.</p>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script>
+function go(id, btn) {
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  btn.classList.add('on');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+</script>
+</body>
+</html>
